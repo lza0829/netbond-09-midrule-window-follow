@@ -22,7 +22,7 @@ export default function Creds() {
       </div>
       {err && <div className="err">{err}</div>}
       <table>
-        <thead><tr><th>编号</th><th>设备</th><th>会话</th><th>SSID</th><th>版本</th><th>状态</th></tr></thead>
+        <thead><tr><th>编号</th><th>设备</th><th>会话</th><th>SSID</th><th>版本</th><th>状态</th><th>有效窗</th><th>来源</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
@@ -32,6 +32,8 @@ export default function Creds() {
               <td>{r.ssid}</td>
               <td className="mono">v{r.token_ver}</td>
               <td><span className={"pill" + (r.status !== "有效" ? " bad" : "")}>{r.status}</span></td>
+              <td className="mono">{r.effective_window_sec ?? "-"}</td>
+              <td>{r.window_src ?? "-"}</td>
             </tr>
           ))}
         </tbody>

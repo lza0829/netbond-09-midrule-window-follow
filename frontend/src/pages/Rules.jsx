@@ -12,6 +12,12 @@ export default function Rules() {
       <h2>配网规</h2>
       <div className="row">
         <label>窗秒 <input type="number" value={rules.window_sec} onChange={(e) => setRules({ ...rules, window_sec: Number(e.target.value) })} /></label>
+        <label>在途窗长
+          <select value={rules.window_policy} onChange={(e) => setRules({ ...rules, window_policy: e.target.value })}>
+            <option>锁定</option>
+            <option>跟随</option>
+          </select>
+        </label>
         <label>争配
           <select value={rules.contend} onChange={(e) => setRules({ ...rules, contend: e.target.value })}>
             <option>互斥拒开</option>
@@ -33,7 +39,8 @@ export default function Rules() {
         <button onClick={() => api("/配网规", { method: "POST", body: JSON.stringify(rules) }).then(load).catch((e) => setErr(String(e.message || e)))}>保存</button>
       </div>
       {err && <div className="err">{err}</div>}
-      <p className="mono">当前：窗{rules.window_sec}s · {rules.contend} · {rules.rollback_default} · {rules.rotate_policy}</p>
+      <p className="mono">当前：窗{rules.window_sec}s · 在途{rules.window_policy} · {rules.contend} · {rules.rollback_default} · {rules.rotate_policy}</p>
+      <p className="hint">在途窗长「锁定」= 钉开闸快照；「跟随」= 随新规。改规同时改窗秒与策略在同一事务内落库。</p>
     </div>
   );
 }

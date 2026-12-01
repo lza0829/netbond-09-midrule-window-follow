@@ -7,6 +7,26 @@ from app.services.common import row_dict
 router = APIRouter(tags=["待入网册"])
 
 
+def _device_view(conn, row):
+    """待入网册旁读：附上该设备在途会话的有效窗况（走窗长真源）。"""
+    from app.services.common import load_rules
+    from app.services.window import window_state
+
+    data = row_dict(row)
+    s = conn.execute(
+        "SELECT * FROM join_sessions WHERE device_id=? AND status IN ('开闸中','握手中') ORDER BY id DESC LIMIT 1",
+        (data["id"],),
+    ).fetchone()
+    if s:
+        st = window_state(s, load_rules(conn))
+        data["session_id"] = s["id"]
+        data["session_status"] = s["status"]
+        data["effective_window_sec"] = st["effective_window_sec"]
+        data["window_src"] = st["window_src"]
+        data["window_policy"] = st["window_policy"]
+    return data
+
+
 class DeviceIn(BaseModel):
     name: str
     serial: str
@@ -17,7 +37,7 @@ class DeviceIn(BaseModel):
 def list_devices():
     with db() as conn:
         rows = conn.execute("SELECT * FROM devices ORDER BY id").fetchall()
-        return [row_dict(r) for r in rows]
+        return [_device_view(conn, r) for r in rows]
 
 
 @router.post("/待入网册")

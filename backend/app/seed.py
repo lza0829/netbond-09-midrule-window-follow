@@ -31,5 +31,7 @@ def seed_if_empty() -> None:
             (did, None, "home-edge", 1, "有效", now_iso()),
         )
         conn.execute(
-            "INSERT INTO join_rules(id, window_sec, contend, rollback_default, rotate_policy) VALUES (1,120,'互斥拒开','收回凭证','旧证即废')"
+            "INSERT INTO join_rules(id, window_sec, contend, rollback_default, rotate_policy, window_policy, rev, updated_at)"
+            " VALUES (1,120,'互斥拒开','收回凭证','旧证即废','锁定',0,?)",
+            (now_iso(),),
         )

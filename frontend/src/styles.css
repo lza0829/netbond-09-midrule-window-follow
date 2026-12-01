@@ -163,3 +163,5 @@ th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
 @media (max-width: 720px) {
   .hero, .stage { padding-left: 1rem; padding-right: 1rem; }
 }
+.mono.strong { font-weight: 700; color: var(--accent, #1f6feb); }
+.hint { color: var(--muted); font-size: 0.82rem; margin-top: -0.3rem; }

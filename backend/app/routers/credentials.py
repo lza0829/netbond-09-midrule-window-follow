@@ -2,9 +2,24 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.db import db
-from app.services.common import now_iso, row_dict
+from app.services.common import now_iso, row_dict, load_rules
+from app.services.window import window_state
 
 router = APIRouter(tags=["凭证匣"])
+
+
+def _cred_view(conn, row):
+    """凭证旁读：附上其会话的有效窗况（走窗长真源，不另算）。"""
+    data = row_dict(row)
+    sid = data.get("session_id")
+    if sid is not None:
+        s = conn.execute("SELECT * FROM join_sessions WHERE id=?", (sid,)).fetchone()
+        if s:
+            st = window_state(s, load_rules(conn))
+            data["session_status"] = s["status"]
+            data["effective_window_sec"] = st["effective_window_sec"]
+            data["window_src"] = st["window_src"]
+    return data
 
 
 class IssueIn(BaseModel):
@@ -16,7 +31,8 @@ class IssueIn(BaseModel):
 @router.get("/凭证匣")
 def list_creds():
     with db() as conn:
-        return [row_dict(r) for r in conn.execute("SELECT * FROM credentials ORDER BY id DESC").fetchall()]
+        rows = conn.execute("SELECT * FROM credentials ORDER BY id DESC").fetchall()
+        return [_cred_view(conn, r) for r in rows]
 
 
 @router.post("/凭证匣/下发")

@@ -18,7 +18,7 @@ export default function Devices() {
       </div>
       {err && <div className="err">{err}</div>}
       <table>
-        <thead><tr><th>编号</th><th>名称</th><th>序列</th><th>入网态</th><th>备注</th><th></th></tr></thead>
+        <thead><tr><th>编号</th><th>名称</th><th>序列</th><th>入网态</th><th>在途窗</th><th>备注</th><th></th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
@@ -26,6 +26,7 @@ export default function Devices() {
               <td>{r.name}</td>
               <td className="mono">{r.serial}</td>
               <td><span className="pill">{r.join_state}</span></td>
+              <td className="mono">{r.effective_window_sec != null ? `${r.effective_window_sec}s·${r.window_src}` : "-"}</td>
               <td>{r.note || "-"}</td>
               <td><button className="ghost" onClick={() => api(`/待入网册/${r.id}/撤册`, { method: "POST" }).then(load).catch((e) => setErr(String(e.message || e)))}>撤册</button></td>
             </tr>
